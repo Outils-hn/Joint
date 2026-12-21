@@ -93,3 +93,24 @@ export function mastic({ largeur, profondeur, longueur, pertes = 10 }) {
   const entiers = (x, volume) => Math.max(1, Math.ceil(x / volume - 1e-9));
   return { profondeur: prof, auto: !(Number.isFinite(profondeur) && profondeur > 0), pertes: p, brut, total, cartouches: entiers(total, CARTOUCHE_ML), sachets: entiers(total, SACHET_ML) };
 }
+
+/** Cartouches de resine de scellement chimique (ex. Hilti HIT-HY 270) : volume en ml. */
+export const RESINE_PETITE_ML = 330;
+export const RESINE_GRANDE_ML = 500;
+
+/**
+ * Resine de scellement chimique : volume de l'espace entre la paroi du forage et la tige (cylindre creux),
+ * pi/4 × (D² - d²) × profondeur, en mm³ (1 ml = 1 000 mm³), × nombre de scellements, + marge (15 % par defaut),
+ * puis nombre de cartouches entieres de 330 ml et de 500 ml (arrondi au superieur, au moins 1).
+ */
+export function resine({ forage, tige, profondeur, nombre = 1, marge = 15 }) {
+  if (![forage, tige, profondeur].every((x) => Number.isFinite(x) && x > 0)) return null;
+  if (forage <= tige) return { erreur: "forage" };
+  const n = Number.isFinite(nombre) && nombre >= 1 ? Math.floor(nombre) : 1;
+  const m = Number.isFinite(marge) && marge > 0 ? marge : 0;
+  const parTrou = (Math.PI / 4) * (forage * forage - tige * tige) * profondeur / 1000; // mm3 -> ml
+  const brut = parTrou * n;
+  const total = brut * (1 + m / 100);
+  const entiers = (x, volume) => Math.max(1, Math.ceil(x / volume - 1e-9));
+  return { parTrou, brut, total, nombre: n, marge: m, petites: entiers(total, RESINE_PETITE_ML), grandes: entiers(total, RESINE_GRANDE_ML) };
+}

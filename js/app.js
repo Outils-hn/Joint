@@ -1,5 +1,5 @@
 // Joint : affichage et saisie. Les calculs sont dans core.js.
-import { MATERIAUX, AMBIANCES, jointSimple, mastic, profondeurMastic, CARTOUCHE_ML, SACHET_ML, nombre, fmt } from "./core.js";
+import { MATERIAUX, AMBIANCES, jointSimple, mastic, profondeurMastic, resine, RESINE_PETITE_ML, RESINE_GRANDE_ML, CARTOUCHE_ML, SACHET_ML, nombre, fmt } from "./core.js";
 
 const $ = (id) => document.getElementById(id);
 const CLE = "joint.reglages";
@@ -19,7 +19,7 @@ const APPLIS = [
 ];
 
 // Cas de depart : 3 m d'alu en plein soleil
-const DEFAUT = { sMat: "alu", sLong: "3000", sAmb: "soleil", sReg: "", mLarg: "10", mProf: "", mLong: "10", mPert: "10" };
+const DEFAUT = { sMat: "alu", sLong: "3000", sAmb: "soleil", sReg: "", mLarg: "10", mProf: "", mLong: "10", mPert: "10", rForage: "12", rTige: "10", rProf: "80", rNb: "10", rMarge: "15" };
 let s = { ...DEFAUT };
 try {
   const lu = JSON.parse(localStorage.getItem(CLE) ?? "null");
@@ -104,7 +104,7 @@ for (const id of Object.keys(SELECTS)) {
 document.addEventListener("click", (e) => { if (!e.target.closest(".sel")) fermerMenus(null); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerMenus(null); });
 
-const CHAMPS = ["sLong", "sReg", "mLarg", "mProf", "mLong", "mPert"];
+const CHAMPS = ["sLong", "sReg", "mLarg", "mProf", "mLong", "mPert", "rForage", "rTige", "rProf", "rNb", "rMarge"];
 for (const cle of CHAMPS) $(cle).addEventListener("input", () => { s[cle] = $(cle).value; maj(); });
 function majChamps() { for (const cle of CHAMPS) if ($(cle).value !== s[cle]) $(cle).value = s[cle]; }
 
@@ -150,9 +150,34 @@ $("mCopy").addEventListener("click", () => {
   ].join("\n"));
 });
 
+// Scellement chimique : volume de resine (forage - tige) × profondeur × nombre, + marge
+let dernierResine = null;
+function majResine() {
+  const f = nombre(s.rForage), t = nombre(s.rTige), p = nombre(s.rProf), n = nombre(s.rNb), m = nombre(s.rMarge);
+  const r = resine({ forage: f, tige: t, profondeur: p, nombre: n, marge: m });
+  const ok = r && !r.erreur;
+  dernierResine = ok ? { ...r, forage: f, tige: t, profondeur: p } : null;
+  $("rCopy").disabled = !ok;
+  if (!ok) {
+    $("rPetites").textContent = "—"; $("rGrandes").textContent = "—";
+    $("rWhy").textContent = r?.erreur ? "Le forage doit être plus large que la tige." : "Renseigne les diamètres et la profondeur d'ancrage.";
+    return;
+  }
+  $("rPetites").textContent = fmt(r.petites, 0); $("rGrandes").textContent = fmt(r.grandes, 0);
+  $("rWhy").textContent = `Volume par trou : π ÷ 4 × (${num(f)}² − ${num(t)}²) × ${num(p)} mm = ${fmt(r.parTrou, 1)} ml. Pour ${fmt(r.nombre, 0)} scellement${r.nombre > 1 ? "s" : ""} : ${fmt(r.brut, 0)} ml, + ${num(r.marge)} % de marge = ${fmt(r.total, 0)} ml. Arrondi à la cartouche entière au-dessus.`;
+}
+$("rCopy").addEventListener("click", () => {
+  const r = dernierResine; if (!r) return;
+  copier([
+    `Scellement chimique : forage ${num(r.forage)} mm, tige ${num(r.tige)} mm, ancrage ${num(r.profondeur)} mm, ${fmt(r.nombre, 0)} scellement${r.nombre > 1 ? "s" : ""}, ${num(r.marge)} % de marge`,
+    `Volume : ${fmt(r.parTrou, 1)} ml par trou, ${fmt(r.brut, 0)} ml en tout, ${fmt(r.total, 0)} ml avec la marge`,
+    `À commander : ${fmt(r.petites, 0)} cartouche${r.petites > 1 ? "s" : ""} de ${RESINE_PETITE_ML} ml, ou ${fmt(r.grandes, 0)} cartouche${r.grandes > 1 ? "s" : ""} de ${RESINE_GRANDE_ML} ml`,
+  ].join("\n"));
+});
+
 function maj() {
   sauver();
-  majSelect("sMat"); majChamps(); majUnites(); majMastic();
+  majSelect("sMat"); majChamps(); majUnites(); majMastic(); majResine();
   for (const [id, cle] of [["sAmb", "sAmb"]]) document.querySelectorAll(`#${id} button`).forEach((b) => { const on = b.dataset.k === s[cle]; b.setAttribute("aria-checked", String(on)); b.classList.toggle("on", on); });
   const amb = AMBIANCES[s.sAmb];
   $("sHyp").innerHTML = `Hypothèse : la température monte jusqu'à <b>${amb.tmax} °C</b> (et descend à ${amb.tmin} °C), la pièce étant posée à 20 °C.`;
