@@ -19,7 +19,7 @@ const APPLIS = [
 ];
 
 // Cas de depart : 3 m d'alu en plein soleil
-const DEFAUT = { sMat: "alu", sLong: "3000", sAmb: "soleil", sReg: "", mLarg: "10", mProf: "", mLong: "10", mPert: "10", rForage: "12", rTige: "10", rProf: "80", rNb: "10", rMarge: "15" };
+const DEFAUT = { sMat: "alu", sLong: "3000", sAmb: "soleil", sReg: "", mLarg: "10", mProf: "", mLong: "10", mPert: "10", rForage: "12", rTige: "10", rProf: "80", rNb: "10", rMarge: "15", vMastic: "1", vResine: "1" };
 let s = { ...DEFAUT };
 try {
   const lu = JSON.parse(localStorage.getItem(CLE) ?? "null");
@@ -149,6 +149,13 @@ $("mCopy").addEventListener("click", () => {
     `À commander : ${fmt(r.cartouches, 0)} cartouche${r.cartouches > 1 ? "s" : ""} de ${CARTOUCHE_ML} ml, ou ${fmt(r.sachets, 0)} sachet${r.sachets > 1 ? "s" : ""} de ${SACHET_ML} ml`,
   ].join("\n"));
 });
+
+// Volets reductibles : l'etat ouvert / ferme est retenu
+for (const id of ["vMastic", "vResine"]) {
+  const d = $(id);
+  d.open = s[id] !== "0";
+  d.addEventListener("toggle", () => { s[id] = d.open ? "1" : "0"; sauver(); });
+}
 
 // Scellement chimique : volume de resine (forage - tige) × profondeur × nombre, + marge
 let dernierResine = null;

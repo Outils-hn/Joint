@@ -2,6 +2,10 @@
 
 Chaque version qui change quelque chose de visible pour l'équipe a une puce « Nouveauté : … », en langage courant : c'est la seule phrase affichée sur la page « Nouveautés » de l'Accueil.
 
+## 2.39 — 21 décembre 2026
+
+- Nouveauté : les blocs « Remplissage mastic » et « Scellement chimique » se réduisent ou se développent d'un clic (Joint retient ton choix), et l'explication de la formule de résine est plus simple, en 4 étapes.
+
 ## 2.38 — 21 décembre 2026
 
 - Nouveauté : un nouveau bloc « Scellement chimique : combien de résine ? » calcule le volume de résine (espace entre le forage et la tige, plus une marge) et le nombre de cartouches de 330 ml ou 500 ml à commander.

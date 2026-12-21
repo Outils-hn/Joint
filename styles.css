@@ -60,6 +60,14 @@ h1, h2, h3 { margin: 0; }
 /* Page : une seule colonne, le resultat en haut */
 main { max-width: 760px; margin: 0 auto; padding: 16px 16px 24px; display: grid; gap: 14px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.volet > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 8px; }
+.volet > summary::-webkit-details-marker { display: none; }
+.volet > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+.volet[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.volet > summary:focus-visible { outline: 2px solid var(--joint-ink); outline-offset: 4px; }
+.volet > summary h2 { margin: 0; }
+.volet[open] > summary { margin-bottom: 12px; }
+.hint ol { margin: 6px 0 8px; padding-left: 20px; }
 .card h2 { font: 600 12px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--joint-ink); margin: 0 0 12px; }
 .hint { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .hint b { color: var(--ink); font-weight: 600; }

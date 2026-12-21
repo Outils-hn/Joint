@@ -93,6 +93,18 @@ await step("Scellement chimique : volume de resine et cartouches", async () => {
   verif("Profondeur vide : pas de resultat", (await txt(page, "#rPetites")) === "—");
   verif("Le bloc resine ne change rien a la dilatation (joint 5 mm)", (await txt(page, "#sJoint")) === "5 mm", await txt(page, "#sJoint"));
   await page.fill("#rForage", "12"); await page.fill("#rProf", "80"); await page.fill("#rMarge", "15");
+  // Volets : on reduit, la grille disparait ; on recharge, l'etat est retenu ; on redeveloppe
+  await page.click("#vResine > summary");
+  verif("Volet resine reduit : champs caches", !(await page.locator("#rForage").isVisible()) && !(await page.locator("#vResine").evaluate((d) => d.open)));
+  verif("Le volet mastic reste ouvert", await page.locator("#mLarg").isVisible());
+  await page.reload();
+  verif("Apres rechargement : volet resine toujours reduit", !(await page.locator("#vResine").evaluate((d) => d.open)));
+  await page.click("#vResine > summary");
+  verif("Volet resine redeveloppe", await page.locator("#rForage").isVisible());
+  await page.click("#vMastic > summary");
+  verif("Volet mastic reduit", !(await page.locator("#mLarg").isVisible()));
+  await page.click("#vMastic > summary");
+  verif("Volet mastic redeveloppe", await page.locator("#mLarg").isVisible());
   await c.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
   await page.click("#rCopy");
   await page.waitForFunction(() => /copi/i.test(document.getElementById("toast").textContent), null, { timeout: 3000 }).catch(() => {});
@@ -165,7 +177,7 @@ await step("Copie du resume, pied de page, menu des applis", async () => {
   verif("Message « Résumé copié »", /copi/i.test(await txt(page, "#toast")), await txt(page, "#toast"));
   const pied = await page.locator("footer").evaluate((el) => { const r = el.getBoundingClientRect(); return { centre: r.left + r.width / 2, page: document.documentElement.clientWidth / 2, align: getComputedStyle(el).textAlign }; });
   verif("Pied de page centre", pied.align === "center" && Math.abs(pied.centre - pied.page) < 2, JSON.stringify(pied));
-  verif("Pied de page : version 2.38", /Joint v2.38/.test(await txt(page, "footer")), await txt(page, "footer"));
+  verif("Pied de page : version 2.39", /Joint v2.39/.test(await txt(page, "footer")), await txt(page, "footer"));
   await page.click("#aboutBtn"); verif("Clic sur la signature : fenetre « À propos » (nom, version)", await page.locator("#dApropos[open]").count() === 1 && /À propos/.test(await txt(page, "#dApropos")) && /Version /.test(await txt(page, "#dApropos")), await txt(page, "#dApropos")); await page.click("#daFermer"); verif("La fenetre se ferme", await page.locator("#dApropos[open]").count() === 0);
   verif("Bandeau sans compte : plus de « Lecture seule », juste « Se connecter »", (await txt(page, "#etatCompte")) === "" && /Se connecter/.test(await txt(page, "#compteBtn")));
   await page.evaluate(() => localStorage.setItem("sb-dtxgvwaqjmmffiiohika-auth-token", JSON.stringify({ access_token: "t", expires_at: 9999999999, user: { email: "hugo@exemple.ch" } })));
