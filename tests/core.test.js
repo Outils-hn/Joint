@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nombre, fmt, variation, jointSimple, profondeurMastic, mastic } from "../js/core.js";
+import { nombre, fmt, variation, jointSimple, profondeurMastic, mastic, resine } from "../js/core.js";
 
 const proche = (a, b, msg) => assert.ok(Math.abs(a - b) < 0.005, `${msg ?? ""} ${a} ≠ ${b}`);
 
@@ -97,4 +97,23 @@ test("mastic : donnees manquantes ou joint trop large sans profondeur = pas de c
   assert.equal(mastic({ largeur: 10, profondeur: 10, longueur: 0 }), null);
   assert.equal(mastic({ largeur: 40, longueur: 5 }), null); // au-dela de 35 mm : profondeur a saisir
   assert.ok(mastic({ largeur: 40, profondeur: 20, longueur: 5 }));
+});
+
+test("resine : forage 12, tige 10, 80 mm = 2,76 ml par trou ; 100 trous + 15 % = 318 ml = 1 cartouche de 330 ml", () => {
+  const r = resine({ forage: 12, tige: 10, profondeur: 80, nombre: 100, marge: 15 });
+  proche(r.parTrou, 2.7646, 1e-3); proche(r.brut, 276.46, 1e-2); proche(r.total, 317.93, 1e-2);
+  assert.equal(r.petites, 1); assert.equal(r.grandes, 1);
+});
+
+test("resine : arrondi au superieur (au moins 1), marge 0 si vide, nombre au moins 1", () => {
+  const a = resine({ forage: 14, tige: 10, profondeur: 100, nombre: 100, marge: 0 }); // 7,54 ml × 100 = 753,98 ml
+  assert.equal(a.petites, 3); assert.equal(a.grandes, 2);
+  assert.equal(resine({ forage: 14, tige: 10, profondeur: 100, nombre: 1, marge: NaN }).marge, 0);
+  assert.equal(resine({ forage: 14, tige: 10, profondeur: 100, nombre: NaN }).nombre, 1);
+});
+
+test("resine : forage pas plus large que la tige = erreur ; donnees manquantes = pas de calcul", () => {
+  assert.deepEqual(resine({ forage: 10, tige: 10, profondeur: 80 }), { erreur: "forage" });
+  assert.equal(resine({ forage: NaN, tige: 10, profondeur: 80 }), null);
+  assert.equal(resine({ forage: 12, tige: 10, profondeur: 0 }), null);
 });

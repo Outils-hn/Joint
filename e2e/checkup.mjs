@@ -39,7 +39,7 @@ await step("Ecran de depart : 3 m d'alu au soleil", async () => {
   verif("Plus de choix de fixation : un seul ecran simple", (await page.locator("#sFix").count()) === 0);
   verif("Le joint est visible sans defiler (ordinateur)", await page.locator("#sJoint").evaluate((el) => el.getBoundingClientRect().bottom < window.innerHeight));
   verif("Le champ affiche « 3000 mm »", (await page.locator("#sLong").evaluate((el) => el.value)) === "3000" && (await page.locator("#sLong + .u").evaluate((el) => el.textContent.replace(/\s+/g, " ").trim())) === "3000 mm");
-  verif("Aucun reglage detaille : longueur + reglage de pose pour la dilatation, 4 champs pour le mastic", (await page.locator("input").evaluateAll((els) => els.filter((e) => !e.closest("dialog")).length)) === 6);
+  verif("Aucun reglage detaille : longueur + reglage de pose pour la dilatation, 4 champs pour le mastic, 5 pour le scellement", (await page.locator("input").evaluateAll((els) => els.filter((e) => !e.closest("dialog")).length)) === 11);
   await page.screenshot({ path: `${OUT}/01-depart.png`, fullPage: true }); await detailsVisuels(page, "01-depart.png", lignesDetails);
   await c.close();
 });
@@ -79,6 +79,29 @@ await step("Calculs : longueur, materiau, situation, reglage de pose", async () 
   await page.reload({ waitUntil: "load" });
   verif("Les reglages sont retrouves apres rechargement", (await page.locator("#sLong").evaluate((el) => el.value)) === "4000" && (await page.locator("#sReg").evaluate((el) => el.value)) === "20");
   await c.close();
+});
+
+await step("Scellement chimique : volume de resine et cartouches", async () => {
+  const { c, page } = await ouvrir();
+  verif("Depart : 10 scellements forage 12 / tige 10 / 80 mm = 1 cartouche de 330 et 1 de 500", (await txt(page, "#rPetites")) === "1" && (await txt(page, "#rGrandes")) === "1", `${await txt(page, "#rPetites")} / ${await txt(page, "#rGrandes")}`);
+  verif("Phrase du calcul : 2,8 ml par trou, 28 ml, + 15 % = 32 ml", /= 2,8 ml\. Pour 10 scellements : 28 ml, \+ 15 % de marge = 32 ml/.test(await txt(page, "#rWhy")), await txt(page, "#rWhy"));
+  await page.fill("#rForage", "14"); await page.fill("#rProf", "100"); await page.fill("#rNb", "100"); await page.fill("#rMarge", "0");
+  verif("100 trous (14/10, 100 mm) : 754 ml = 3 cartouches de 330 ou 2 de 500", (await txt(page, "#rPetites")) === "3" && (await txt(page, "#rGrandes")) === "2", `${await txt(page, "#rPetites")} / ${await txt(page, "#rGrandes")}`);
+  await page.fill("#rForage", "10");
+  verif("Forage pas plus large que la tige : message, copie desactivee", /plus large que la tige/.test(await txt(page, "#rWhy")) && (await page.locator("#rCopy").isDisabled()) && (await txt(page, "#rPetites")) === "—");
+  await page.fill("#rProf", "");
+  verif("Profondeur vide : pas de resultat", (await txt(page, "#rPetites")) === "—");
+  verif("Le bloc resine ne change rien a la dilatation (joint 5 mm)", (await txt(page, "#sJoint")) === "5 mm", await txt(page, "#sJoint"));
+  await page.fill("#rForage", "12"); await page.fill("#rProf", "80"); await page.fill("#rMarge", "15");
+  await c.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+  await page.click("#rCopy");
+  await page.waitForFunction(() => /copi/i.test(document.getElementById("toast").textContent), null, { timeout: 3000 }).catch(() => {});
+  verif("Copie du resume resine", /copi/i.test(await txt(page, "#toast")), await txt(page, "#toast"));
+  await page.screenshot({ path: `${OUT}/08-resine.png`, fullPage: true }); await detailsVisuels(page, "08-resine.png", lignesDetails);
+  await c.close();
+  const tel = await ouvrir({ largeur: 390, hauteur: 844 });
+  verif("Telephone : bloc resine sans defilement lateral", await pasDebordement(tel.page));
+  await tel.c.close();
 });
 
 await step("Remplissage mastic : cartouches et sachets", async () => {
@@ -142,7 +165,7 @@ await step("Copie du resume, pied de page, menu des applis", async () => {
   verif("Message « Résumé copié »", /copi/i.test(await txt(page, "#toast")), await txt(page, "#toast"));
   const pied = await page.locator("footer").evaluate((el) => { const r = el.getBoundingClientRect(); return { centre: r.left + r.width / 2, page: document.documentElement.clientWidth / 2, align: getComputedStyle(el).textAlign }; });
   verif("Pied de page centre", pied.align === "center" && Math.abs(pied.centre - pied.page) < 2, JSON.stringify(pied));
-  verif("Pied de page : version 2.35", /Joint v2.36/.test(await txt(page, "footer")), await txt(page, "footer"));
+  verif("Pied de page : version 2.38", /Joint v2.38/.test(await txt(page, "footer")), await txt(page, "footer"));
   await page.click("#aboutBtn"); verif("Clic sur la signature : fenetre « À propos » (nom, version)", await page.locator("#dApropos[open]").count() === 1 && /À propos/.test(await txt(page, "#dApropos")) && /Version /.test(await txt(page, "#dApropos")), await txt(page, "#dApropos")); await page.click("#daFermer"); verif("La fenetre se ferme", await page.locator("#dApropos[open]").count() === 0);
   verif("Bandeau sans compte : plus de « Lecture seule », juste « Se connecter »", (await txt(page, "#etatCompte")) === "" && /Se connecter/.test(await txt(page, "#compteBtn")));
   await page.evaluate(() => localStorage.setItem("sb-dtxgvwaqjmmffiiohika-auth-token", JSON.stringify({ access_token: "t", expires_at: 9999999999, user: { email: "hugo@exemple.ch" } })));

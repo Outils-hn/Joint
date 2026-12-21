@@ -17,7 +17,7 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/Geist-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=2.37">
+<link rel="stylesheet" href="styles.css?v=2.38">
 </head>
 <body>
 <header class="topbar">
@@ -95,10 +95,28 @@
     <div class="actions"><button type="button" class="btn ghost" id="mCopy">Copier ce calcul</button></div>
   </section>
 
+  <section class="card" aria-labelledby="hResine">
+    <h2 id="hResine">Scellement chimique : combien de résine ?</h2>
+    <div class="mgrid">
+      <div><label class="lbl" for="rForage">Diamètre du forage</label><div class="unit" data-u="mm"><input id="rForage" inputmode="decimal" autocomplete="off"><span class="u" aria-hidden="true"></span></div></div>
+      <div><label class="lbl" for="rTige">Diamètre de la tige</label><div class="unit" data-u="mm"><input id="rTige" inputmode="decimal" autocomplete="off"><span class="u" aria-hidden="true"></span></div></div>
+      <div><label class="lbl" for="rProf">Profondeur d'ancrage</label><div class="unit" data-u="mm"><input id="rProf" inputmode="decimal" autocomplete="off"><span class="u" aria-hidden="true"></span></div></div>
+      <div><label class="lbl" for="rNb">Nombre de scellements</label><div class="unit" data-u=""><input id="rNb" inputmode="numeric" autocomplete="off"><span class="u" aria-hidden="true"></span></div></div>
+      <div><label class="lbl" for="rMarge">Marge</label><div class="unit" data-u="%"><input id="rMarge" inputmode="decimal" autocomplete="off"><span class="u" aria-hidden="true"></span></div></div>
+    </div>
+    <div class="mres" aria-live="polite">
+      <div class="mt"><span class="kicker">Cartouches de 330 ml</span><div class="big" id="rPetites">—</div></div>
+      <div class="mt"><span class="kicker">Cartouches de 500 ml</span><div class="big" id="rGrandes">—</div></div>
+    </div>
+    <p class="hint" id="rWhy"></p>
+    <p class="hint" id="rExplic">Le volume est celui de l'espace entre la paroi du forage et la tige : π ÷ 4 × (diamètre du forage² − diamètre de la tige²) × profondeur. En mm³, on divise par 1 000 pour avoir des ml. La marge (10 à 20 % en général) couvre le forage qui n'est pas parfaitement rond, la porosité de la brique ou du béton et le reflux en surface. Sur le chantier, on remplit le trou aux deux tiers environ avant d'insérer la tige : la tige fait monter la résine jusqu'en haut.</p>
+    <div class="actions"><button type="button" class="btn ghost" id="rCopy">Copier ce calcul</button></div>
+  </section>
+
   <div class="actions"><button type="button" class="btn" id="sCopy">Copier le résumé</button></div>
 </main>
 
-<footer>Joint v2.37 · <button type="button" id="aboutBtn">À propos</button> · 2026 · <button type="button" id="raccourcisBtn">Raccourcis</button> · <a href="https://outils-hn.github.io/?app=Joint&amp;v=2.37&amp;page=%2FJoint%2F" target="_blank" rel="noopener noreferrer">Suggestion / bug</a></footer>
+<footer>Joint v2.38 · <button type="button" id="aboutBtn">À propos</button> · 2026 · <button type="button" id="raccourcisBtn">Raccourcis</button> · <a href="https://outils-hn.github.io/?app=Joint&amp;v=2.38&amp;page=%2FJoint%2F" target="_blank" rel="noopener noreferrer">Suggestion / bug</a></footer>
 <dialog id="dConnexion" aria-labelledby="dc-titre">
   <form id="formConnexion" method="dialog" class="apropos">
     <h3 id="dc-titre">Connexion</h3>
@@ -114,7 +132,7 @@
   <div class="apropos">
     <h3 id="da-titre">À propos</h3>
     <div class="about-head"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.5" fill="#0B7285"/><g transform="translate(4.56 4.56) scale(.62)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="6.5" height="8" rx="1"/><rect x="14.5" y="8" width="6.5" height="8" rx="1"/></g></svg>
-      <div><b>Joint</b><span class="hint">Version 2.37</span></div></div>
+      <div><b>Joint</b><span class="hint">Version 2.38</span></div></div>
     <p>Conçu et développé par Hugo N.</p>
     <p class="hint">Dilatation : quel espace laisser selon le matériau et la longueur, et de combien ça bouge. Mastic : combien de cartouches pour remplir un joint.</p>
     <p class="hint">Dernière mise à jour : 16 novembre 2026</p>
@@ -122,7 +140,7 @@
   </div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="js/app.js?v=2.37"></script>
+<script type="module" src="js/app.js?v=2.38"></script>
 <script>
   // Hors ligne : la copie de l'appli est gardee sur le poste (voir sw.js)
   if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", () => {

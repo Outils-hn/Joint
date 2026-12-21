@@ -2,6 +2,10 @@
 
 Chaque version qui change quelque chose de visible pour l'équipe a une puce « Nouveauté : … », en langage courant : c'est la seule phrase affichée sur la page « Nouveautés » de l'Accueil.
 
+## 2.38 — 21 décembre 2026
+
+- Nouveauté : un nouveau bloc « Scellement chimique : combien de résine ? » calcule le volume de résine (espace entre le forage et la tige, plus une marge) et le nombre de cartouches de 330 ml ou 500 ml à commander.
+
 ## 2.37 — 10 décembre 2026
 
 - Nouveauté : Repère, la nouvelle appli qui colorie les pièces d'un plan PDF par tâche, apparaît dans la liste des applis.
