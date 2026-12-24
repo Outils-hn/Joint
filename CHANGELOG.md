@@ -2,6 +2,10 @@
 
 Chaque version qui change quelque chose de visible pour l'équipe a une puce « Nouveauté : … », en langage courant : c'est la seule phrase affichée sur la page « Nouveautés » de l'Accueil.
 
+## 2.42 — 24 décembre 2026
+
+- Nouveauté : en haut à droite, les boutons sont dans le même ordre partout (Rechercher, ton nom, Se déconnecter, thème), et l'icône du thème montre celui que tu obtiens en cliquant.
+
 ## 2.41 — 24 décembre 2026
 
 - Nouveauté : les nombres des explications s'écrivent avec l'apostrophe, comme dans les résultats (1'000).
