@@ -124,18 +124,31 @@ $("sAmb").addEventListener("click", (e) => { const b = e.target.closest("button[
 let dernier = null;
 let dernierMastic = null;
 
+// Champ mal rempli : un message clair et un contour rouge, jamais une valeur devinee
+const MESSAGES = {
+  profondeur: "Profondeur du mastic illisible : saisis un nombre en mm, ou vide le champ pour la profondeur habituelle.",
+  pertes: "Indique les pertes en % (0 s'il n'y en a pas).",
+  forage: "Le forage doit être plus large que la tige.",
+  nombre: "Indique le nombre de scellements (un nombre entier, au moins 1).",
+  marge: "Indique la marge en % (0 s'il n'y en a pas).",
+};
+const signaler = (id, faux) => $(id).setAttribute("aria-invalid", String(faux));
+
 // Remplissage mastic : bloc a part (largeur × profondeur × longueur de joint, + pertes), sans lien avec la dilatation
 const num = (n) => fmt(Math.round(n * 100) / 100, 2).replace(/,?0+$/, ""); // 10 → « 10 », 13,333 → « 13,33 »
 function majMastic() {
   const larg = nombre(s.mLarg), prof = nombre(s.mProf), long = nombre(s.mLong), pert = nombre(s.mPert);
   const auto = profondeurMastic(larg);
   $("mProf").placeholder = auto != null ? `auto : ${num(auto)} mm` : "à saisir";
-  const r = mastic({ largeur: larg, profondeur: prof, longueur: long, pertes: pert });
-  dernierMastic = r ? { ...r, largeur: larg, longueur: long } : null;
-  $("mCopy").disabled = !r;
-  if (!r) {
+  // Profondeur laissee vide = profondeur habituelle ; saisie illisible = message
+  const r = mastic({ largeur: larg, profondeur: s.mProf.trim() === "" ? undefined : prof, longueur: long, pertes: pert });
+  const ok = r && !r.erreur;
+  dernierMastic = ok ? { ...r, largeur: larg, longueur: long } : null;
+  $("mCopy").disabled = !ok;
+  signaler("mProf", r?.erreur === "profondeur"); signaler("mPert", r?.erreur === "pertes");
+  if (!ok) {
     $("mCart").textContent = "—"; $("mSach").textContent = "—";
-    $("mWhy").textContent = larg > 35 && !(prof > 0) ? "Au-delà de 35 mm de large, il n'y a pas de profondeur habituelle : saisis la profondeur du mastic." : "Renseigne la largeur et la longueur du joint.";
+    $("mWhy").textContent = r?.erreur ? MESSAGES[r.erreur] : larg > 35 && !(prof > 0) ? "Au-delà de 35 mm de large, il n'y a pas de profondeur habituelle : saisis la profondeur du mastic." : "Renseigne la largeur et la longueur du joint.";
     return;
   }
   $("mCart").textContent = fmt(r.cartouches, 0); $("mSach").textContent = fmt(r.sachets, 0);
@@ -165,9 +178,10 @@ function majResine() {
   const ok = r && !r.erreur;
   dernierResine = ok ? { ...r, forage: f, tige: t, profondeur: p } : null;
   $("rCopy").disabled = !ok;
+  signaler("rNb", r?.erreur === "nombre"); signaler("rMarge", r?.erreur === "marge");
   if (!ok) {
     $("rPetites").textContent = "—"; $("rGrandes").textContent = "—";
-    $("rWhy").textContent = r?.erreur ? "Le forage doit être plus large que la tige." : "Renseigne les diamètres et la profondeur d'ancrage.";
+    $("rWhy").textContent = r?.erreur ? MESSAGES[r.erreur] : "Renseigne les diamètres et la profondeur d'ancrage.";
     return;
   }
   $("rPetites").textContent = fmt(r.petites, 0); $("rGrandes").textContent = fmt(r.grandes, 0);

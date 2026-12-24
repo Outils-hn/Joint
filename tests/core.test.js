@@ -88,8 +88,8 @@ test("mastic : arrondi au superieur, au moins 1, pertes reglables (0 si vide ou 
   assert.equal(mastic({ largeur: 10, profondeur: 10, longueur: 3.11, pertes: 0 }).cartouches, 2);
   assert.equal(mastic({ largeur: 5, profondeur: 5, longueur: 0.1, pertes: 0 }).cartouches, 1); // jamais 0
   assert.equal(mastic({ largeur: 10, profondeur: 10, longueur: 10, pertes: 20 }).cartouches, 4); // 1 200 ml / 310 = 3,87
-  assert.equal(mastic({ largeur: 10, profondeur: 10, longueur: 10, pertes: NaN }).pertes, 0);
-  assert.equal(mastic({ largeur: 10, profondeur: 10, longueur: 10, pertes: -5 }).pertes, 0);
+  for (const pertes of [NaN, -5]) assert.deepEqual(mastic({ largeur: 10, profondeur: 10, longueur: 10, pertes }), { erreur: "pertes" });
+  for (const profondeur of [NaN, -5, 0]) assert.deepEqual(mastic({ largeur: 10, profondeur, longueur: 10 }), { erreur: "profondeur" });
 });
 
 test("mastic : donnees manquantes ou joint trop large sans profondeur = pas de calcul", () => {
@@ -105,11 +105,11 @@ test("resine : forage 12, tige 10, 80 mm = 2,76 ml par trou ; 100 trous + 15 % =
   assert.equal(r.petites, 1); assert.equal(r.grandes, 1);
 });
 
-test("resine : arrondi au superieur (au moins 1), marge 0 si vide, nombre au moins 1", () => {
+test("resine : arrondi au superieur (au moins 1) ; marge ou nombre vides ou impossibles = erreur", () => {
   const a = resine({ forage: 14, tige: 10, profondeur: 100, nombre: 100, marge: 0 }); // 7,54 ml × 100 = 753,98 ml
   assert.equal(a.petites, 3); assert.equal(a.grandes, 2);
-  assert.equal(resine({ forage: 14, tige: 10, profondeur: 100, nombre: 1, marge: NaN }).marge, 0);
-  assert.equal(resine({ forage: 14, tige: 10, profondeur: 100, nombre: NaN }).nombre, 1);
+  for (const marge of [NaN, -5]) assert.deepEqual(resine({ forage: 14, tige: 10, profondeur: 100, nombre: 1, marge }), { erreur: "marge" });
+  for (const nombre of [NaN, 0, -5, 2.5]) assert.deepEqual(resine({ forage: 14, tige: 10, profondeur: 100, nombre }), { erreur: "nombre" });
 });
 
 test("resine : forage pas plus large que la tige = erreur ; donnees manquantes = pas de calcul", () => {

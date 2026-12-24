@@ -78,6 +78,7 @@ main { max-width: 760px; margin: 0 auto; padding: 16px 16px 24px; display: grid;
 input { min-height: 44px; width: 100%; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--field); color: var(--ink); font: 16px var(--sans); }
 input:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--joint); outline-offset: 2px; }
 .unit { position: relative; }
+.unit input[aria-invalid="true"] { border-color: var(--danger); }
 .unit .u { position: absolute; left: 12px; top: 0; bottom: 0; display: flex; align-items: center; pointer-events: none; color: var(--muted); font: 16px var(--sans); white-space: pre; overflow: hidden; max-width: calc(100% - 14px); }
 .unit .u i { visibility: hidden; font-style: normal; }
 
