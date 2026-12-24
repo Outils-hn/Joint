@@ -2,6 +2,10 @@
 
 Chaque version qui change quelque chose de visible pour l'équipe a une puce « Nouveauté : … », en langage courant : c'est la seule phrase affichée sur la page « Nouveautés » de l'Accueil.
 
+## 2.41 — 24 décembre 2026
+
+- Nouveauté : les nombres des explications s'écrivent avec l'apostrophe, comme dans les résultats (1'000).
+
 ## 2.40 — 24 décembre 2026
 
 - Nouveauté : un nombre de scellements, une profondeur de mastic, des pertes ou une marge mal remplis sont maintenant signalés, au lieu d'être remplacés sans prévenir (un nombre vide comptait pour 1 scellement).
